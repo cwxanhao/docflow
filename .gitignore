@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# 本机私有扩展，仅本地
+src/local/
+server/local/
+
+# 本机密钥
+.env
+
+# 本地数据文件，仓库只提交 *.example.json
+src/data/*.json
+!src/data/*.example.json
+server/logs/
+
+# Go 构建产物
+server-go/docflow-go
+server-gin/server-gin
+server-rewrite/server-rewrite
