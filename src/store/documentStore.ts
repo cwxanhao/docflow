@@ -38,8 +38,18 @@ const uid = () =>
     ? crypto.randomUUID()
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`
 
-const defaultTitle = defaultContent.title
-const defaultGroups = defaultContent.groups as DocGroup[]
+// 本地数据覆盖：src/data/*.local.json 存在时优先使用（该文件只在本机，不进 git）；
+// 没有时使用 docs-content.json（仓库示例数据）。
+const localModules = import.meta.glob<{ default: { title: string; groups: DocGroup[] } }>(
+  '../data/*.local.json',
+  { eager: true }
+)
+const localContent = Object.values(localModules)[0]?.default
+
+export const hasLocalContent = Boolean(localContent)
+
+const defaultTitle = localContent?.title ?? defaultContent.title
+const defaultGroups = (localContent?.groups ?? defaultContent.groups) as DocGroup[]
 
 function structuredCopy<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T

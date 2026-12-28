@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import DocumentEditor from './DocumentEditor'
 import { useDocStore } from '../store/docStore'
+import { hasLocalContent } from '../store/documentStore'
 import { loadFromServer, startDocSync, syncNow } from '../store/docSync'
 
 export default function DocsPage() {
@@ -21,7 +22,7 @@ export default function DocsPage() {
   const syncError = useDocStore((state) => state.syncError)
 
   useEffect(() => {
-    void loadFromServer()
+    if (!hasLocalContent) void loadFromServer()
     return startDocSync()
   }, [])
 
@@ -40,9 +41,9 @@ export default function DocsPage() {
       renameBlock={renameBlock}
       updateBlock={updateBlock}
       removeBlock={removeBlock}
-      syncState={syncState}
-      syncError={syncError}
-      onSyncNow={syncNow}
+      syncState={hasLocalContent ? undefined : syncState}
+      syncError={hasLocalContent ? undefined : syncError}
+      onSyncNow={hasLocalContent ? undefined : syncNow}
     />
   )
 }
