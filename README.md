@@ -1,38 +1,23 @@
 # DocFlow — 在线文档与流式输出全栈服务
 
-围绕长文档在线编辑与自动保存场景的全栈项目：**前端 SPA → Node BFF → MySQL / Redis → Go 聚合服务**，重点处理自动保存的并发冲突、上游不稳定时的降级、缓存一致性三个工程问题。
+在线文档编辑与流式摘要的全栈项目：**React SPA → Node BFF → MySQL / Redis**，并提供 Go 聚合服务。
 
-## 架构
+## 技术栈
 
-```text
-浏览器
-  React 19 + TypeScript + Vite + Zustand + axios（Bearer / 401 处理）
-        │ HTTP / SSE
-        ▼
-Node BFF（Express :3000）
-  ├─ 统一响应 { code, message, traceId, data } + 错误码 + pino 日志（traceId 串联、字段脱敏）
-  ├─ JWT 鉴权；限流：内存滑动窗口（按用户/IP）+ Redis 固定窗口
-  ├─ 熔断器（3 次失败 → OPEN 10s → HALF_OPEN 探测）+ LRU 降级缓存（stale 标记）
-  ├─ Promise.allSettled 接口聚合，支持部分降级
-  ├─ SSE 流式输出（15s 心跳 / 断连中止）
-  └─ MySQL（mysql2 连接池、事务、SELECT ... FOR UPDATE）+ Redis（缓存、single-flight、分布式锁）
-        ▲
-Go 服务（聚合 / 重写实现，均调用 Node 的 /internal/*）
-  server-go(:3004)  net/http + JWT 鉴权 + 按 IP 限流 + 结构化日志 + 优雅退出 + Dockerfile
-  server-gin(:3002) Gin 版        server-rewrite(:3003)  net/http 重写版
-```
+- **前端**：React 19、TypeScript、Vite、Zustand、React Router、axios
+- **后端**：Node.js、Express、MySQL（mysql2）、Redis（ioredis）、JWT、pino
+- **Go 服务**：net/http、Gin
 
 ## 功能
 
-- **文档编辑** `/docs`：分组 / 段落拖拽排序、目录大纲、格式工具条；保存带 `baseVersion`，版本冲突返回 409 后从服务端重新加载。
-- **工作台** `/workspace`：聚合“文档概览 + 最近更新”（部分降级）、模板列表（熔断 + LRU 降级缓存）、AI 文档摘要（SSE 流式输出）。
-- **流式输出**：SSE 分块推送，心跳保活，客户端断开时中止上游；前端指数退避自动重连。
-- **BFF 服务治理**：JWT 鉴权、两级限流、熔断降级、聚合接口部分降级、ETag / Cache-Control。
-- **Go 服务**：并发扇出 + context 单次调用超时控制，作为 BFF 聚合层的另一种实现。
+- **文档编辑** `/docs`：分组 / 段落拖拽排序、目录大纲、格式工具条、自动保存；保存携带 `baseVersion`，版本冲突时返回 409 并重新加载最新数据。
+- **工作台** `/workspace`：聚合文档概览与最近更新，展示模板列表，并支持 AI 文档摘要（SSE 流式输出）。
+- **服务治理**：JWT 鉴权、限流、熔断与缓存降级。
+- **Go 服务**：聚合接口的 net/http、Gin 及精简重写实现。
 
 ## 快速开始
 
-环境：Node.js 18+；MySQL（库名 `docflow`，默认 `root` 空密码，连接失败只记日志不阻塞启动）；Redis（默认 `127.0.0.1:6379`，故障时降级）。
+环境：Node.js 22+（Vite 8 要求 ≥20.19 或 ≥22.12）、MySQL（库名 `docflow`，默认 `root` 空密码）、Redis（默认 `127.0.0.1:6379`，可选）。
 
 ```bash
 # 前端
@@ -42,7 +27,7 @@ npm run dev           # http://localhost:5173
 # Node BFF
 cd server
 npm install
-cp .env.example .env  # 可选：SLOW_WRITE=1 可模拟写锁竞争
+cp .env.example .env
 npm run dev           # http://localhost:3000
 
 # Go 服务（按需，需先启动 Node BFF）
@@ -51,19 +36,15 @@ cd server-gin && go run .         # :3002
 cd server-rewrite && go run .     # :3003
 ```
 
-演示账号：`admin` / `123456`（`POST /api/login` 返回 JWT）。
+登录账号：`admin` / `123456`。
 
-### 数据文件说明
-
-`src/data/notes.json` 是仓库默认数据文件。本机可在 `src/data/notes.local.json` 放自己的数据覆盖它（`*.json` 已写入 `.gitignore`，仅 `notes.json` 会被提交）。
-
-### 初始化数据库
+### 数据库
 
 ```sql
 CREATE DATABASE IF NOT EXISTS docflow DEFAULT CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-表结构由 BFF 启动时自动创建（`doc`、`doc_block`）；需要把示例文档写入表时执行：
+表结构由 BFF 启动时自动创建；导入初始文档：
 
 ```bash
 cd server
@@ -71,33 +52,29 @@ node scripts/import-docs.js
 node scripts/import-doc-items.js
 ```
 
+### 数据文件
+
+`src/data/notes.json` 是默认数据文件；本机可在 `src/data/notes.local.json` 放置自己的数据覆盖（不提交到 git）。
+
 ## 主要接口
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
 | POST | `/api/login` | 登录，返回 JWT |
-| GET | `/api/docs` | 获取文档（Redis 缓存 + ETag） |
-| GET | `/api/docs/toc` | 仅目录 |
-| GET | `/api/docs/items?page=&pageSize=` | 预处理语句分页 |
-| PUT | `/api/docs/save` | 保存文档：分布式锁 + 事务内版本校验，冲突返回 409 |
+| GET | `/api/docs` | 获取文档 |
+| GET | `/api/docs/toc` | 获取目录 |
+| GET | `/api/docs/items?page=&pageSize=` | 分页获取段落 |
+| PUT | `/api/docs/save` | 保存文档，版本冲突返回 409 |
 | GET | `/api/stream` | SSE 流式输出（AI 文档摘要） |
-| GET | `/api/workspace` | 聚合接口，`Promise.allSettled` 部分降级 |
-| GET | `/api/templates` | 模板列表：鉴权 + 限流 + 熔断 + LRU 降级 |
-
-统一响应格式：`{ code, message, traceId, data }`，`traceId` 由 `x-request-id` 透传或自动生成。
-
-## 设计取舍
-
-1. **自动保存的并发冲突**：`baseVersion` 乐观并发；服务端用 Redis 分布式锁（`SET NX PX` + Lua 比较删除）串行化写操作，事务内 `SELECT ... FOR UPDATE` 再次校验版本，冲突返回 409 让客户端重载，避免静默覆盖。
-2. **上游故障不雪崩**：熔断器 3 次失败进入 OPEN，10s 后 HALF_OPEN 探测；失败时回退 LRU 缓存并标记 `stale`；聚合接口用 `Promise.allSettled`，单个上游失败只记录在 `degraded` 列表里。
-3. **缓存一致性**：读接口缓存加 TTL 抖动防雪崩、空值缓存防穿透、single-flight 重建锁防击穿；配合 ETag / `Cache-Control: private, no-cache` 做协商缓存；写成功主动失效。
+| GET | `/api/workspace` | 工作台聚合接口 |
+| GET | `/api/templates` | 模板列表 |
 
 ## 目录结构
 
 ```text
-src/          React 前端（pages / store / api / data / components）
-server/       Node BFF（routes / middleware / lib / scripts）
-server-go/    Go 服务（net/http，JWT、限流、优雅退出、Dockerfile）
-server-gin/   Go 服务（Gin 版聚合）
-server-rewrite/ Go 服务（net/http 重写版）
+src/             React 前端
+server/          Node BFF
+server-go/       Go 服务（net/http）
+server-gin/      Go 服务（Gin）
+server-rewrite/  Go 服务（精简重写版）
 ```
