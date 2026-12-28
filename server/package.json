@@ -1,5 +1,5 @@
 {
-  "name": " docflow-server",
+  "name": "docflow-server",
   "version": "1.0.0",
   "type": "commonjs",
   "scripts": {
