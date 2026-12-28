@@ -37,7 +37,6 @@ Go 服务（聚合 / 重写实现，均调用 Node 的 /internal/*）
 ```bash
 # 前端
 npm install
-npm run setup:data    # 首次生成示例数据（predev / prebuild 会自动执行）
 npm run dev           # http://localhost:5173
 
 # Node BFF
@@ -56,7 +55,7 @@ cd server-rewrite && go run .     # :3003
 
 ### 数据文件说明
 
-`src/data/docs-content.json` 是本地数据文件，已写入 `.gitignore`，仓库只提交脱敏的 `docs-content.example.json`。`npm run setup:data` 会在文件不存在时从示例文件复制，不会覆盖已有本地内容。
+`src/data/notes.json` 是仓库默认数据文件。本机可在 `src/data/notes.local.json` 放自己的数据覆盖它（`*.json` 已写入 `.gitignore`，仅 `notes.json` 会被提交）。
 
 ### 初始化数据库
 
@@ -101,5 +100,4 @@ server/       Node BFF（routes / middleware / lib / scripts）
 server-go/    Go 服务（net/http，JWT、限流、优雅退出、Dockerfile）
 server-gin/   Go 服务（Gin 版聚合）
 server-rewrite/ Go 服务（net/http 重写版）
-scripts/      仓库脚本（setup-data.mjs）
 ```

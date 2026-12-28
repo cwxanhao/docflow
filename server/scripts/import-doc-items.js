@@ -3,7 +3,7 @@ const path = require('path');
 const { pool, ensureTable } = require('../lib/db');
 
 const DOC_ID = 'default';
-const SRC = path.join(__dirname, '../../src/data/docs-content.json');
+const SRC = path.join(__dirname, '../../src/data/notes.json');
 
 (async () => {
     await ensureTable();

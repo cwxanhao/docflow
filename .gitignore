@@ -30,9 +30,9 @@ server/local/
 # 本机密钥
 .env
 
-# 本地数据文件，仓库只提交 *.example.json
+# 数据文件：仓库只提交 notes.json，本机可用 notes.local.json 覆盖
 src/data/*.json
-!src/data/*.example.json
+!src/data/notes.json
 server/logs/
 
 # Go 构建产物

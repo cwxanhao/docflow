@@ -1,5 +1,5 @@
 import type { StateCreator } from 'zustand'
-import defaultContent from '../data/docs-content.json'
+import defaultContent from '../data/notes.json'
 
 export interface DocBlock {
   id: string
@@ -39,7 +39,7 @@ const uid = () =>
     : `${Date.now()}-${Math.random().toString(36).slice(2)}`
 
 // 本地数据覆盖：src/data/*.local.json 存在时优先使用（该文件只在本机，不进 git）；
-// 没有时使用 docs-content.json（仓库示例数据）。
+// 没有时使用 notes.json（仓库默认数据）。
 const localModules = import.meta.glob<{ default: { title: string; groups: DocGroup[] } }>(
   '../data/*.local.json',
   { eager: true }

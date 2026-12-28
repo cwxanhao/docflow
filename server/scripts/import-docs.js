@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { pool, ensureTable } = require('../lib/db');
 
-const SRC = path.resolve(__dirname, '../../src/data/docs-content.json');
+const SRC = path.resolve(__dirname, '../../src/data/notes.json');
 
 async function main(params) {
     const raw = JSON.parse(fs.readFileSync(SRC, 'utf8'));
