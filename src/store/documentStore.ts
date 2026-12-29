@@ -13,7 +13,7 @@ export interface DocGroup {
   blocks: DocBlock[]
 }
 
-export type SyncState = 'idle' | 'saving' | 'saved' | 'error'
+export type SyncState = 'idle' | 'pending' | 'saving' | 'saved' | 'error'
 
 export interface DocumentState {
   title: string
@@ -50,6 +50,18 @@ export const hasLocalContent = Boolean(localContent)
 
 const defaultTitle = localContent?.title ?? defaultContent.title
 const defaultGroups = (localContent?.groups ?? defaultContent.groups) as DocGroup[]
+
+function hashSeed(text: string): number {
+  let hash = 2166136261
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return (hash >>> 0) || 1
+}
+
+// 数据文件内容变化时版本号会变，用于作废浏览器里过期的本地缓存
+export const dataSeedVersion = hashSeed(JSON.stringify({ title: defaultTitle, groups: defaultGroups }))
 
 function structuredCopy<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T

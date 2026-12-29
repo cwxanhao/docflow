@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import DocumentEditor from './DocumentEditor'
 import { useDocStore } from '../store/docStore'
 import { hasLocalContent } from '../store/documentStore'
-import { loadFromServer, startDocSync, syncNow } from '../store/docSync'
+import { loadFromServer, restoreSavedResult, saveLocalNotes, startDocSync, syncNow } from '../store/docSync'
 
 export default function DocsPage() {
   const title = useDocStore((state) => state.title)
@@ -22,6 +22,7 @@ export default function DocsPage() {
   const syncError = useDocStore((state) => state.syncError)
 
   useEffect(() => {
+    restoreSavedResult()
     if (!hasLocalContent) void loadFromServer()
     return startDocSync()
   }, [])
@@ -41,9 +42,10 @@ export default function DocsPage() {
       renameBlock={renameBlock}
       updateBlock={updateBlock}
       removeBlock={removeBlock}
-      syncState={hasLocalContent ? undefined : syncState}
-      syncError={hasLocalContent ? undefined : syncError}
-      onSyncNow={hasLocalContent ? undefined : syncNow}
+      syncState={syncState}
+      syncError={syncError}
+      onSyncNow={hasLocalContent ? saveLocalNotes : syncNow}
+      syncTarget={hasLocalContent ? '本地 notes.local.json' : '服务端'}
     />
   )
 }

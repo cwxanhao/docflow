@@ -15,6 +15,7 @@ interface SidebarOutlineProps {
   syncState?: SyncState
   syncError?: string
   onSyncNow?: () => void
+  syncTarget?: string
   drag: DragController
 }
 
@@ -31,6 +32,7 @@ export function SidebarOutline({
   syncState,
   syncError,
   onSyncNow,
+  syncTarget = '服务端',
   drag,
 }: SidebarOutlineProps) {
   return (
@@ -110,18 +112,20 @@ export function SidebarOutline({
         </button>
       </div>
 
-      {syncState && (
+      {syncState && syncState !== 'idle' && (
         <div className="sidebar-footer">
           <div className={`repo-sync-status ${syncState}`} title={syncError}>
             <span className="sync-dot" />
-            {syncState === 'saving' && '正在保存到服务端…'}
-            {syncState === 'saved' && '已保存到服务端'}
+            {syncState === 'saving' && `正在保存到${syncTarget}…`}
+            {syncState === 'saved' && `已保存到${syncTarget}`}
             {syncState === 'error' && `保存失败：${syncError}`}
-            {syncState === 'idle' && '等待保存'}
+            {syncState === 'pending' && '等待保存'}
           </div>
-          <button className="sync-now-btn" onClick={onSyncNow} disabled={syncState === 'saving'}>
-            立即保存到服务端
-          </button>
+          {syncState !== 'saved' && (
+            <button className="sync-now-btn" onClick={onSyncNow} disabled={syncState === 'saving'}>
+              立即保存到{syncTarget}
+            </button>
+          )}
         </div>
       )}
     </aside>

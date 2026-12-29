@@ -185,7 +185,7 @@ router.put('/docs/save', rateLimitRedis, async (req, res, next) => {
     const conn = await pool.getConnection();
     try {
         await ensureTable();
-        await conn.beginTransaction();
+        await conn.beginTransaction(); // 开启一个事务
         const [rows] = await conn.execute(
             "SELECT version FROM doc WHERE id = ? FOR UPDATE", [DOC_ID],
         );

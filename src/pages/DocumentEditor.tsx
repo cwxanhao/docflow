@@ -29,6 +29,7 @@ interface DocumentEditorProps
   syncState?: SyncState
   syncError?: string
   onSyncNow?: () => void
+  syncTarget?: string
 }
 
 export default function DocumentEditor({
@@ -48,6 +49,7 @@ export default function DocumentEditor({
   syncState,
   syncError,
   onSyncNow,
+  syncTarget,
 }: DocumentEditorProps) {
   const [collapsedSidebar, setCollapsedSidebar] = useState<Record<string, boolean>>({})
   const [collapsedMain, setCollapsedMain] = useState<Record<string, boolean>>({})
@@ -131,6 +133,7 @@ export default function DocumentEditor({
           syncState={syncState}
           syncError={syncError}
           onSyncNow={onSyncNow}
+          syncTarget={syncTarget}
           drag={drag}
         />
 
