@@ -125,6 +125,7 @@
 }
 
 .doc-body {
+  position: relative;
   height: 100svh;
   display: flex;
   overflow: hidden;
@@ -148,6 +149,12 @@
   font-size: 13px;
   font-weight: 600;
   color: #646a73;
+}
+
+.sidebar-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 .sidebar-scroll {
@@ -419,6 +426,31 @@
   overflow-y: auto;
   scroll-behavior: smooth;
   background: #fff;
+}
+
+.sidebar-expand-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--doc-line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #646a73;
+  box-shadow: 0 2px 8px rgba(31, 35, 41, 0.08);
+  backdrop-filter: blur(4px);
+}
+
+.sidebar-expand-btn:hover {
+  border-color: #d6e4ff;
+  background: #fff;
+  color: var(--doc-blue);
 }
 
 .editor-wrap {
@@ -785,6 +817,10 @@
   .editor-wrap {
     width: calc(100% - 32px);
     padding-top: 24px;
+  }
+
+  .doc-main.sidebar-collapsed .editor-wrap {
+    padding-top: 60px;
   }
 
   .doc-title {

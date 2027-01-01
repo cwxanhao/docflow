@@ -12,6 +12,7 @@ interface SidebarOutlineProps {
   onRemoveGroup: (id: string, title: string) => void
   onGoToBlock: (groupId: string, blockId: string) => void
   onAddGroup: () => void
+  onCollapse: () => void
   syncState?: SyncState
   syncError?: string
   onSyncNow?: () => void
@@ -29,6 +30,7 @@ export function SidebarOutline({
   onRemoveGroup,
   onGoToBlock,
   onAddGroup,
+  onCollapse,
   syncState,
   syncError,
   onSyncNow,
@@ -39,9 +41,14 @@ export function SidebarOutline({
     <aside className="doc-sidebar">
       <div className="sidebar-heading">
         <span>目录</span>
-        <button className="icon-btn small" title="新增分组" onClick={onAddGroup}>
-          <Icon name="plus" size={15} />
-        </button>
+        <div className="sidebar-heading-actions">
+          <button className="icon-btn small" title="收起侧边栏" aria-label="收起侧边栏" onClick={onCollapse}>
+            <Icon name="sidebar" size={15} />
+          </button>
+          <button className="icon-btn small" title="新增分组" aria-label="新增分组" onClick={onAddGroup}>
+            <Icon name="plus" size={15} />
+          </button>
+        </div>
       </div>
 
       <div className="sidebar-scroll">

@@ -53,6 +53,7 @@ export default function DocumentEditor({
 }: DocumentEditorProps) {
   const [collapsedSidebar, setCollapsedSidebar] = useState<Record<string, boolean>>({})
   const [collapsedMain, setCollapsedMain] = useState<Record<string, boolean>>({})
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [activeBlockId, setActiveBlockId] = useState<string | null>(null)
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null)
   const [activeGroupId, setActiveGroupId] = useState<string | null>(null)
@@ -113,31 +114,45 @@ export default function DocumentEditor({
   return (
     <div className="doc-app">
       <div className="doc-body">
-        <SidebarOutline
-          groups={groups}
-          collapsed={collapsedSidebar}
-          activeBlockId={activeBlockId}
-          activeGroupId={activeGroupId}
-          onToggleGroup={(id) => {
-            const groupIndex = groups.findIndex((group) => group.id === id)
-            const defaultCollapsed = groupIndex > 0
-            setCollapsedSidebar((state) => ({
-              ...state,
-              [id]: !(state[id] ?? defaultCollapsed),
-            }))
-          }}
-          onRenameGroup={renameGroup}
-          onRemoveGroup={handleRemoveGroup}
-          onGoToBlock={goToBlock}
-          onAddGroup={addGroup}
-          syncState={syncState}
-          syncError={syncError}
-          onSyncNow={onSyncNow}
-          syncTarget={syncTarget}
-          drag={drag}
-        />
+        {!sidebarCollapsed && (
+          <SidebarOutline
+            groups={groups}
+            collapsed={collapsedSidebar}
+            activeBlockId={activeBlockId}
+            activeGroupId={activeGroupId}
+            onToggleGroup={(id) => {
+              const groupIndex = groups.findIndex((group) => group.id === id)
+              const defaultCollapsed = groupIndex > 0
+              setCollapsedSidebar((state) => ({
+                ...state,
+                [id]: !(state[id] ?? defaultCollapsed),
+              }))
+            }}
+            onRenameGroup={renameGroup}
+            onRemoveGroup={handleRemoveGroup}
+            onGoToBlock={goToBlock}
+            onAddGroup={addGroup}
+            onCollapse={() => setSidebarCollapsed(true)}
+            syncState={syncState}
+            syncError={syncError}
+            onSyncNow={onSyncNow}
+            syncTarget={syncTarget}
+            drag={drag}
+          />
+        )}
 
-        <main className="doc-main" ref={scrollRef}>
+        {sidebarCollapsed && (
+          <button
+            className="sidebar-expand-btn"
+            title="展开侧边栏"
+            aria-label="展开侧边栏"
+            onClick={() => setSidebarCollapsed(false)}
+          >
+            <Icon name="sidebar" size={16} />
+          </button>
+        )}
+
+        <main className={sidebarCollapsed ? 'doc-main sidebar-collapsed' : 'doc-main'} ref={scrollRef}>
           <div className="editor-wrap">
             <input
               className="doc-title"
